@@ -1,0 +1,12 @@
+[submodule "third_party/onlyoffice/DesktopEditors"]
+	path = third_party/onlyoffice/DesktopEditors
+	url = https://github.com/ONLYOFFICE/DesktopEditors.git
+[submodule "third_party/onlyoffice/build_tools"]
+	path = third_party/onlyoffice/build_tools
+	url = https://github.com/ONLYOFFICE/build_tools.git
+[submodule "third_party/onlyoffice/core-fonts"]
+	path = third_party/onlyoffice/core-fonts
+	url = https://github.com/ONLYOFFICE/core-fonts.git
+[submodule "third_party/onlyoffice/document-templates"]
+	path = third_party/onlyoffice/document-templates
+	url = https://github.com/ONLYOFFICE/document-templates.git

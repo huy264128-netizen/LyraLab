@@ -1,0 +1,14 @@
+CompileFlags:
+  CompilationDatabase: build
+  Compiler: clang++
+  Remove: [-freflection, -mno-direct-extern-access]
+  Add:
+    # The bundled P2996 libc++ uses older names for these queries.
+    - -Dis_vararg_function=has_ellipsis_parameter
+    - -Dannotations_of_with_type=annotations_of
+    - -freflection-latest
+    - -fexpansion-statements
+    - -resource-dir=.clangd-support/resource-dir
+    - -nostdinc++
+    - -isystem.clangd-support/libcxx
+    - -isystem.clangd-support/libcxx/include

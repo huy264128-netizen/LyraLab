@@ -1,0 +1,46 @@
+diff --git a/.gitmodules b/.gitmodules
+new file mode 100644
+index 0000000000000000000000000000000000000000..533f2d5f74f48b19a8c929023f39545d3d3a8d41
+--- /dev/null
++++ b/.gitmodules
+@@ -0,0 +1,12 @@
++[submodule "third_party/onlyoffice/DesktopEditors"]
++	path = third_party/onlyoffice/DesktopEditors
++	url = https://github.com/ONLYOFFICE/DesktopEditors.git
++[submodule "third_party/onlyoffice/build_tools"]
++	path = third_party/onlyoffice/build_tools
++	url = https://github.com/ONLYOFFICE/build_tools.git
++[submodule "third_party/onlyoffice/core-fonts"]
++	path = third_party/onlyoffice/core-fonts
++	url = https://github.com/ONLYOFFICE/core-fonts.git
++[submodule "third_party/onlyoffice/document-templates"]
++	path = third_party/onlyoffice/document-templates
++	url = https://github.com/ONLYOFFICE/document-templates.git
+diff --git a/third_party/onlyoffice/DesktopEditors b/third_party/onlyoffice/DesktopEditors
+new file mode 160000
+index 0000000000000000000000000000000000000000..daf8c6948148827201b2907ac1134d222fbfa7b4
+--- /dev/null
++++ b/third_party/onlyoffice/DesktopEditors
+@@ -0,0 +1 @@
++Subproject commit daf8c6948148827201b2907ac1134d222fbfa7b4
+diff --git a/third_party/onlyoffice/build_tools b/third_party/onlyoffice/build_tools
+new file mode 160000
+index 0000000000000000000000000000000000000000..5a1f4bf174a4c8fe927625d7aba02e6306552446
+--- /dev/null
++++ b/third_party/onlyoffice/build_tools
+@@ -0,0 +1 @@
++Subproject commit 5a1f4bf174a4c8fe927625d7aba02e6306552446
+diff --git a/third_party/onlyoffice/core-fonts b/third_party/onlyoffice/core-fonts
+new file mode 160000
+index 0000000000000000000000000000000000000000..7030c6681fb5bbed560675cb42422f91df15d5c9
+--- /dev/null
++++ b/third_party/onlyoffice/core-fonts
+@@ -0,0 +1 @@
++Subproject commit 7030c6681fb5bbed560675cb42422f91df15d5c9
+diff --git a/third_party/onlyoffice/document-templates b/third_party/onlyoffice/document-templates
+new file mode 160000
+index 0000000000000000000000000000000000000000..0a52fb76fa53fddf7d70da28878537cde3d29421
+--- /dev/null
++++ b/third_party/onlyoffice/document-templates
+@@ -0,0 +1 @@
++Subproject commit 0a52fb76fa53fddf7d70da28878537cde3d29421
