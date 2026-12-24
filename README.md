@@ -20,6 +20,7 @@
 | [ONLYOFFICE 源码构建与打包](docs/onlyoffice-source-build.md) | 子模块固定版本、构建依赖、字体缓存与上游升级 |
 | [内嵌 ONLYOFFICE](docs/onlyoffice-desktop-bridge.md) | 离线打开和保存、C++ 通信桥、[运行资源配置](docs/build.md#内嵌-onlyoffice) |
 | [文本与 Office 编辑器选型调研](docs/editor-selection.md) | ONLYOFFICE 离线接入、窗口内嵌、版本保存和上游同步方案 |
+| [原生扩展 SDK](https://github.com/huy264128-netizen/LyraLabExtensionSDK) | C ABI v1、C99 和 C++17 示例、[独立构建与宿主测试](docs/build.md#单独构建-extensionsdk) |
 | [构建与工具链](docs/build.md) | CMake 配置、MaoTL 依赖、clangd 和测试 |
 | [跨平台开发与编译期信息](docs/platform.md) | 平台目录筛选、条件编译和 `GenericDefines.hpp` 字段说明 |
 | [标准流协议](docs/protocol.md) | MaoTL 二进制 RPC 消息格式、接口、错误码和退出码 |
@@ -30,6 +31,7 @@
 使用支持 C++26 的编译器、CMake 和 Ninja。本机验证环境为 GCC 16、CMake 4.5 和 Qt 6.12。
 
 ```sh
+git submodule update --init -- ExtensionSDK
 cmake -S . -B build -G Ninja
 cmake --build build
 ctest --test-dir build --output-on-failure

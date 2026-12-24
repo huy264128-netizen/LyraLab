@@ -11,7 +11,7 @@ install(TARGETS Helper
 )
 
 if(LYRALAB_BUILD_DESKTOP AND NOT ANDROID)
-    install(TARGETS Desktop
+    install(TARGETS Desktop ExtensionHost
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
         COMPONENT desktop
     )

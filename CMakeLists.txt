@@ -21,6 +21,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+option(LYRALAB_BUILD_DESKTOP "Build the Qt Widgets client" ON)
+if(LYRALAB_BUILD_DESKTOP AND NOT ANDROID AND
+   NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ExtensionSDK/CMakeLists.txt")
+    message(FATAL_ERROR
+        "The native extension SDK is missing. From the LyraLab repository root, run "
+        "'git submodule update --init -- ExtensionSDK' and configure again.")
+endif()
+
 find_package(Qt6 REQUIRED COMPONENTS Core)
 include(FetchContent)
 set(LYRALAB_MAOTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../MaoTL" CACHE PATH
@@ -59,19 +67,27 @@ endfunction()
 
 add_subdirectory(General)
 add_subdirectory(Helper)
-option(LYRALAB_BUILD_DESKTOP "Build the Qt Widgets client" ON)
+if(ANDROID)
+    option(BUILD_TESTING "Build the testing tree." OFF)
+endif()
+include(CTest)
 if(LYRALAB_BUILD_DESKTOP)
     find_package(Qt6 REQUIRED COMPONENTS Widgets Network Svg)
     find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
     find_package(Qt6Keychain CONFIG REQUIRED)
     include(cmake/Markdown.cmake)
+    if(NOT ANDROID)
+        if(BUILD_TESTING)
+            # The host tests load both example libraries.
+            enable_language(C)
+            set(LYRALAB_BUILD_EXTENSION_EXAMPLES ON)
+        endif()
+        add_subdirectory(ExtensionSDK)
+        add_subdirectory(ExtensionHost)
+    endif()
     add_subdirectory(Desktop)
 endif()
 
-if(ANDROID)
-    option(BUILD_TESTING "Build the testing tree." OFF)
-endif()
-include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

@@ -5,7 +5,7 @@
 - 支持 C++26 及静态反射的编译器。
 - Qt 6 Core，构建 Desktop 时还需要 Qt 6 Widgets、Network 和 Svg。启用 Desktop 测试时需要 Qt 6 Test 模拟鼠标和触摸操作。
 - Windows 和 Linux 的 Desktop 默认构建 [Browser 模块](#desktop-浏览器模块)。Linux 需要 Qt WebEngine Widgets 和 WebSockets，Windows 需要 WebView2 SDK 和运行时。
-- CMake 和 Ninja。
+- CMake 和 Ninja。Linux 和 Windows 启用桌面测试时需要 C99 编译器来构建 SDK 的纯 C 示例。
 - Desktop 需要 [QtKeychain](https://github.com/frankosterfeld/qtkeychain) 的 Qt 6 开发包，CMake 通过 `find_package(Qt6Keychain CONFIG REQUIRED)` 查找。交叉编译时也需要目标平台的库。Linux 运行时需要可用的系统密钥库，例如 GNOME Keyring 或 KWallet。仅构建 Helper 时无需此依赖。
 - 构建 Desktop 时需要 OpenSSL 3 或更新版本的 Crypto 开发库，用于验证 OAuth 登录的 OIDC 签名。交叉编译时需要对应目标平台的库。
 - MaoTL 及其 Asio 依赖。
@@ -27,16 +27,17 @@
 
 ## 构建完整项目
 
-在仓库根目录执行以下命令。
+Linux 和 Windows 桌面构建需要 `ExtensionSDK` 子模块。首次克隆或切换主仓库版本后，在仓库根目录执行以下命令。第一步只取 SDK，跳过体积较大的 ONLYOFFICE 子模块。Android 和单独构建 Helper 可省略这一步。
 
 ```sh
+git submodule update --init -- ExtensionSDK
 cmake -S . -B build -G Ninja
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/bin/LyraLab
 ```
 
-默认生成 `build/bin/LyraLab` 和 `build/bin/LyraLabHelper`。Windows 下可执行文件带有 `.exe` 后缀。
+默认生成 `build/bin/LyraLab` 和 `build/bin/LyraLabHelper`。Linux 和 Windows 同目录还会生成 `LyraLabExtensionHost`。Windows 下可执行文件带有 `.exe` 后缀。
 
 ### 内嵌 ONLYOFFICE
 
@@ -95,6 +96,24 @@ Desktop 使用固定版本的 [md4qt 5.5.0](https://github.com/KDE/md4qt/tree/v5
 - 首次完整构建需要下载上述依赖，后续使用缓存。运行 Markdown 渲染器不需要安装 Cargo、Node.js 或浏览器。
 
 交叉编译时需要对应的 Rust 标准库目标。Android 根据 `ANDROID_ABI` 自动映射 Rust target（例如 `arm64-v8a` 对应 `aarch64-linux-android`）；Windows GCC 默认选择对应位宽的 GNU Rust target。其他交叉编译环境通过 `-DLYRALAB_RUST_TARGET=<triple>` 指定。使用 Rustup 的环境可以通过 `rustup target add <triple>` 安装目标。
+
+## 单独构建 ExtensionSDK
+
+[独立 SDK 仓库](https://github.com/huy264128-netizen/LyraLabExtensionSDK) 提供 C ABI v1、C++17 包装、清单 Schema 和示例。使用 CMake 3.25 以上、C99 和 C++17 编译器就能独立运行测试，无需 Qt、MaoTL 或静态反射。从 LyraLab 根目录执行以下命令。
+
+```sh
+git submodule update --init -- ExtensionSDK
+cmake -S ExtensionSDK -B build-extension-sdk -G Ninja
+cmake --build build-extension-sdk
+ctest --test-dir build-extension-sdk --output-on-failure
+cmake --install build-extension-sdk --prefix "$PWD/build-extension-sdk/stage"
+```
+
+仅安装头文件、示例源码与 CMake 配置时，独立配置可加 `-DLYRALAB_BUILD_EXTENSION_EXAMPLES=OFF`。在已配置的 Linux 或 Windows 桌面构建中，也可用 `cmake --install build --component extension-sdk --prefix "$PWD/build/sdk"`。扩展工程使用 `find_package(LyraLabExtensionSDK 1 CONFIG REQUIRED)`。默认桌面分包含 `LyraLabExtensionHost`，SDK 和示例库只供开发时使用。
+
+启用桌面测试时，`cmake --build build --target extension_host_test` 会同时构建宿主和两个 SDK 示例。运行 `ctest --test-dir build -R '^extension_host$' --output-on-failure` 可验证真实子进程的加载、初始化、调用和清理。
+
+升级 SDK 时，先在独立仓库发布兼容版本，再在 `ExtensionSDK` 中检出目标标签，运行以上测试后在主仓库提交 `git add ExtensionSDK` 暂存的版本指针。日常构建使用主仓库固定的提交。
 
 ## 单独构建 Helper
 
@@ -170,6 +189,7 @@ cpack --config build/CPackConfig.cmake -B dist
 | --- | --- | --- |
 | `LYRALAB_TARGET_PLATFORM` | 自动解析 | 当前目标平台：`win`、`linux` 或 `android` |
 | `LYRALAB_BUILD_DESKTOP` | `ON` | 是否构建桌面应用 |
+| `LYRALAB_BUILD_EXTENSION_EXAMPLES` | SDK 独立构建和桌面测试开启 | 生成 `text_stats` 和 `markdown_quote`。宿主测试直接加载这两个库 |
 | `LYRALAB_BUILD_BROWSER` | Windows/Linux Desktop 为 `ON`，Android 为 `OFF` | 在 Desktop 中编译浏览器模块 |
 | `LYRALAB_MAOTL_DIR` | `../MaoTL`（相对于仓库根目录） | MaoTL 源码目录 |
 | `LYRALAB_RPC_BLOCK_SIZE` | `16384` | RPC 接收及发送 Block 的字节数，由 MaoTL 模板在编译期选择 |

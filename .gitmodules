@@ -10,3 +10,6 @@
 [submodule "third_party/onlyoffice/document-templates"]
 	path = third_party/onlyoffice/document-templates
 	url = https://github.com/ONLYOFFICE/document-templates.git
+[submodule "ExtensionSDK"]
+	path = ExtensionSDK
+	url = https://github.com/huy264128-netizen/LyraLabExtensionSDK.git

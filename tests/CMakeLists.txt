@@ -40,6 +40,20 @@ if(LYRALAB_BUILD_DESKTOP)
         target_link_libraries(launch_server_test PRIVATE Qt6::Network Qt6::Test)
         add_test(NAME launch_server COMMAND launch_server_test)
         set_tests_properties(launch_server PROPERTIES TIMEOUT 20)
+
+        foreach(fixture IN ITEMS zulu broken)
+            lyralab_add_extension(extension_${fixture} extension_fixture.cpp)
+            target_compile_definitions(extension_${fixture} PRIVATE EXT_ID="${fixture}")
+        endforeach()
+        target_compile_definitions(extension_broken PRIVATE EXT_FAIL_INIT)
+        add_executable(extension_host_test extension_host.cpp)
+        target_link_libraries(extension_host_test PRIVATE Qt6::Core LyraLab::CABI)
+        add_dependencies(extension_host_test ExtensionHost extension_zulu extension_broken
+            text_stats markdown_quote)
+        add_test(NAME extension_host COMMAND extension_host_test
+            $<TARGET_FILE:ExtensionHost> $<TARGET_FILE:extension_zulu> $<TARGET_FILE:extension_broken>
+            $<TARGET_FILE:text_stats> $<TARGET_FILE:markdown_quote>)
+        set_tests_properties(extension_host PROPERTIES TIMEOUT 30)
     endif()
 
     add_executable(window_reorder_test window_reorder.cpp)
